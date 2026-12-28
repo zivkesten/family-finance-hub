@@ -81,30 +81,53 @@
   function gisReady() { return typeof google !== 'undefined' && google.accounts && google.accounts.oauth2; }
   function initTokenClient() {
     if (!gisReady()) return false;
+    if (state.tokenClient) return true;
     state.tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: CONFIG.CLIENT_ID,
       scope: CONFIG.SCOPE,
+      ux_mode: 'redirect',
+      redirect_uri: location.origin + location.pathname,
       callback: function (resp) {
-        if (state.watchdog) { clearTimeout(state.watchdog); state.watchdog = null; }
         if (resp && resp.access_token) {
           state.token = resp.access_token;
-          sessionStorage.setItem('ffh_token', resp.access_token);
+          try { sessionStorage.setItem('ffh_token', resp.access_token); } catch (e) {}
+          cleanHash();
           showApp(); loadAll();
         } else {
+          cleanHash();
+          $('gate').classList.remove('hidden');
+          resetSignin();
           gateError('ההתחברות לא הושלמה. נסו שוב, ובחרו את החשבון המשפחתי michelleziv@gmail.com.');
         }
       },
       error_callback: function (err) {
-        if (state.watchdog) { clearTimeout(state.watchdog); state.watchdog = null; }
+        cleanHash();
+        $('gate').classList.remove('hidden');
+        resetSignin();
         var t = (err && err.type) || '';
         if (t === 'popup_failed_to_open') {
-          gateError('חלון ההתחברות של גוגל נחסם. אפשרו חלונות קופצים לאתר הזה ונסו שוב.');
+          gateError('הדפדפן חסם את מעבר ההתחברות. נסו שוב, ואם זה חוזר — פתחו את הקישור בכרום או בספארי.');
         } else {
-          gateError('ההתחברות לא הושלמה. אם נפתח חלון של גוגל, בחרו בו את החשבון המשפחתי michelleziv@gmail.com ולא חשבון עבודה. אפשר לנסות שוב.');
+          gateError('ההתחברות לא הושלמה. בחרו את החשבון המשפחתי michelleziv@gmail.com ולא חשבון עבודה, ואפשר לנסות שוב.');
         }
       }
     });
     return true;
+  }
+
+  function resetSignin() {
+    var b = $('signin');
+    if (!b) return;
+    b.disabled = false;
+    b.textContent = 'כניסה עם Google';
+  }
+
+  function cleanHash() {
+    try {
+      if (location.hash && /access_token|error|state=/.test(location.hash)) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    } catch (e) {}
   }
   function gateError(msg) {
     var el = $('gateErr');
@@ -113,17 +136,19 @@
     var b = $('signin'); b.disabled = false; b.textContent = 'כניסה עם Google';
   }
   function signIn() {
-    var b = $('signin'); b.disabled = true; b.textContent = 'מתחבר…';
+    var b = $('signin'); b.disabled = true; b.textContent = 'עובר להתחברות של גוגל…';
     $('gateErr').classList.add('hidden');
-    if (!initTokenClient()) { gateError('שער הכניסה של גוגל עוד לא נטען. נסו שוב בעוד רגע.'); return; }
-    try { state.tokenClient.requestAccessToken({ prompt: 'select_account' }); }
-    catch (e) { gateError('שער הכניסה של גוגל לא נפתח. נסו שוב.'); }
-    if (state.watchdog) clearTimeout(state.watchdog);
-    state.watchdog = setTimeout(function () {
-      if (!state.token) {
-        gateError('ההתחברות לא הושלמה. אם נפתח חלון של גוגל — בחרו בו את החשבון המשפחתי michelleziv@gmail.com (לא חשבון עבודה). אם החלון לא נפתח, אפשרו חלונות קופצים לאתר ונסו שוב.');
-      }
-    }, 30000);
+    if (!initTokenClient()) {
+      resetSignin();
+      gateError('שער הכניסה של גוגל עוד לא נטען. נסו שוב בעוד רגע.');
+      return;
+    }
+    try {
+      state.tokenClient.requestAccessToken({ prompt: 'select_account' });
+    } catch (e) {
+      resetSignin();
+      gateError('שער הכניסה של גוגל לא נפתח. נסו שוב.');
+    }
   }
   function signOut() {
     if (state.token && gisReady()) { try { google.accounts.oauth2.revoke(state.token, function () {}); } catch (e) {} }
@@ -507,9 +532,23 @@
     $('signin').addEventListener('click', signIn);
     $('refresh').addEventListener('click', function () { if (state.token) loadAll(); });
     $('signout').addEventListener('click', signOut);
-    var saved = sessionStorage.getItem('ffh_token');
-    if (saved) { state.token = saved; showApp(); loadAll(); navSpy(); }
-    else { $('gate').classList.remove('hidden'); }
+    var saved = null;
+    try { saved = sessionStorage.getItem('ffh_token'); } catch (e) {}
+    if (saved) { state.token = saved; showApp(); loadAll(); navSpy(); return; }
+    $('gate').classList.remove('hidden');
+    // a returning redirect carries the token in the hash; the token client picks it up
+    var returning = /access_token|error=/.test(location.hash || '');
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      if (gisReady()) { initTokenClient(); clearInterval(t); }
+      else if (tries > 60) clearInterval(t);
+    }, 200);
+    if (returning) {
+      var b = $('signin');
+      if (b) { b.disabled = true; b.textContent = 'מסיים התחברות…'; }
+      setTimeout(function () { if (!state.token) { resetSignin(); cleanHash(); } }, 12000);
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
