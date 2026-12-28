@@ -85,14 +85,23 @@
       client_id: CONFIG.CLIENT_ID,
       scope: CONFIG.SCOPE,
       callback: function (resp) {
+        if (state.watchdog) { clearTimeout(state.watchdog); state.watchdog = null; }
         if (resp && resp.access_token) {
           state.token = resp.access_token;
           sessionStorage.setItem('ffh_token', resp.access_token);
           showApp(); loadAll();
-        } else gateError('הכניסה לא הושלמה. נסו שוב.');
+        } else {
+          gateError('ההתחברות לא הושלמה. נסו שוב, ובחרו את החשבון המשפחתי michelleziv@gmail.com.');
+        }
       },
       error_callback: function (err) {
-        gateError('הכניסה לא הושלמה (' + esc((err && err.type) || 'שגיאה') + '). נסו שוב.');
+        if (state.watchdog) { clearTimeout(state.watchdog); state.watchdog = null; }
+        var t = (err && err.type) || '';
+        if (t === 'popup_failed_to_open') {
+          gateError('חלון ההתחברות של גוגל נחסם. אפשרו חלונות קופצים לאתר הזה ונסו שוב.');
+        } else {
+          gateError('ההתחברות לא הושלמה. אם נפתח חלון של גוגל, בחרו בו את החשבון המשפחתי michelleziv@gmail.com ולא חשבון עבודה. אפשר לנסות שוב.');
+        }
       }
     });
     return true;
@@ -105,9 +114,16 @@
   }
   function signIn() {
     var b = $('signin'); b.disabled = true; b.textContent = 'מתחבר…';
+    $('gateErr').classList.add('hidden');
     if (!initTokenClient()) { gateError('שער הכניסה של גוגל עוד לא נטען. נסו שוב בעוד רגע.'); return; }
-    try { state.tokenClient.requestAccessToken({ prompt: '' }); }
+    try { state.tokenClient.requestAccessToken({ prompt: 'select_account' }); }
     catch (e) { gateError('שער הכניסה של גוגל לא נפתח. נסו שוב.'); }
+    if (state.watchdog) clearTimeout(state.watchdog);
+    state.watchdog = setTimeout(function () {
+      if (!state.token) {
+        gateError('ההתחברות לא הושלמה. אם נפתח חלון של גוגל — בחרו בו את החשבון המשפחתי michelleziv@gmail.com (לא חשבון עבודה). אם החלון לא נפתח, אפשרו חלונות קופצים לאתר ונסו שוב.');
+      }
+    }, 30000);
   }
   function signOut() {
     if (state.token && gisReady()) { try { google.accounts.oauth2.revoke(state.token, function () {}); } catch (e) {} }
