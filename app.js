@@ -85,9 +85,8 @@
     state.tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: CONFIG.CLIENT_ID,
       scope: CONFIG.SCOPE,
-      ux_mode: 'redirect',
-      redirect_uri: location.origin + location.pathname,
       callback: function (resp) {
+        if (state.watchdog) { clearTimeout(state.watchdog); state.watchdog = null; }
         if (resp && resp.access_token) {
           state.token = resp.access_token;
           try { sessionStorage.setItem('ffh_token', resp.access_token); } catch (e) {}
@@ -101,6 +100,7 @@
         }
       },
       error_callback: function (err) {
+        if (state.watchdog) { clearTimeout(state.watchdog); state.watchdog = null; }
         cleanHash();
         $('gate').classList.remove('hidden');
         resetSignin();
@@ -136,8 +136,9 @@
     var b = $('signin'); b.disabled = false; b.textContent = 'כניסה עם Google';
   }
   function signIn() {
-    var b = $('signin'); b.disabled = true; b.textContent = 'עובר להתחברות של גוגל…';
+    var b = $('signin'); b.disabled = true; b.textContent = 'מתחבר…';
     $('gateErr').classList.add('hidden');
+    state.attempts = (state.attempts || 0) + 1;
     if (!initTokenClient()) {
       resetSignin();
       gateError('שער הכניסה של גוגל עוד לא נטען. נסו שוב בעוד רגע.');
@@ -148,7 +149,17 @@
     } catch (e) {
       resetSignin();
       gateError('שער הכניסה של גוגל לא נפתח. נסו שוב.');
+      return;
     }
+    if (state.watchdog) clearTimeout(state.watchdog);
+    state.watchdog = setTimeout(function () {
+      if (state.token) return;
+      resetSignin();
+      var extra = state.attempts >= 2
+        ? ' בכרום לנייד: תפריט ⋮ ← הגדרות אתרים ← חלונות קופצים ← אפשר לאתר הזה.'
+        : '';
+      gateError('חלון ההתחברות של גוגל לא נפתח — ייתכן שהדפדפן חסם אותו. נסו שוב ולחצו "אפשר" אם נשאלתם.' + extra);
+    }, 12000);
   }
   function signOut() {
     if (state.token && gisReady()) { try { google.accounts.oauth2.revoke(state.token, function () {}); } catch (e) {} }
