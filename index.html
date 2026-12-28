@@ -113,7 +113,7 @@
   .stack .s3{background:linear-gradient(90deg,#B45309,#F59E0B)}
   .donutRow{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
   .donut{width:150px;height:150px;flex:0 0 auto}
-  .donut circle{fill:none;stroke-width:14;stroke-linecap:round;transition:stroke-dasharray .9s cubic-bezier(.16,1,.3,1)}
+  .donut circle{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke-dasharray .9s cubic-bezier(.16,1,.3,1)}
   .donut .track{stroke:rgba(255,255,255,.07)}
   .donut .seg1{stroke:#3B82F6}
   .donut .seg2{stroke:#10B981}
@@ -190,8 +190,26 @@
     .nav{order:3;flex-basis:100%;margin-inline-start:0;padding-bottom:2px}
     .top-actions{margin-inline-start:auto}
   }
+  .hscroll{overflow-x:auto}
+  .hscroll table{min-width:520px}
   @media(max-width:620px){
     .wrap,.topbar .inner{padding-inline:15px}
+    .brand span.lbl-brand{display:none}
+    .nav{gap:4px}
+    .nav a{padding:7px 10px;font-size:11.5px}
+    /* stacked rows: name, amount, certainty */
+    #debtTable thead,#assetTable thead{display:none}
+    #debtTable,#assetTable{display:block}
+    #debtTable tbody,#assetTable tbody{display:block}
+    #debtTable tr,#assetTable tr{display:block;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+    #debtTable tr:last-child,#assetTable tr:last-child{border-bottom:none}
+    #debtTable td,#assetTable td{display:block;border:none;padding:1px 0;text-align:right}
+    #debtTable td.num,#assetTable td.num{font-size:17px;margin-top:4px}
+    #debtTable td:last-child,#assetTable td:last-child{margin-top:5px}
+    .hscroll table{min-width:0}
+    #sumTable{font-size:12.5px}
+    #sumTable th:first-child,#sumTable td:first-child{display:none}
+    #sumTable th,#sumTable td{padding-inline:6px}
     .hero{padding-top:26px}
     .headline{padding:20px 18px}
     .miniStats{padding:12px;gap:9px}
@@ -239,7 +257,7 @@
 <div id="app" class="hidden">
   <div class="topbar">
     <div class="inner">
-      <div class="brand"><span class="mark"><svg><use href="#i-wallet"/></svg></span> הפיננסים של הבית</div>
+      <div class="brand"><span class="mark"><svg><use href="#i-wallet"/></svg></span><span class="lbl-brand">הפיננסים של הבית</span></div>
       <nav class="nav" id="nav">
         <a href="#sec-summary">תמונה</a>
         <a href="#sec-income">הכנסות</a>
@@ -309,11 +327,11 @@
           <div class="glass card">
             <div class="donutRow">
               <svg class="donut" viewBox="0 0 42 42" id="liqDonut" aria-label="פילוח נזילות">
-                <circle class="track" cx="21" cy="21" r="15.9"></circle>
-                <circle class="seg1" cx="21" cy="21" r="15.9" id="donutCash" stroke-dasharray="0 100" transform="rotate(-90 21 21)"></circle>
-                <circle class="seg2" cx="21" cy="21" r="15.9" id="donutDep" stroke-dasharray="0 100" transform="rotate(-90 21 21)"></circle>
-                <text x="21" y="20.6" text-anchor="middle" font-size="5" font-weight="800" fill="#F6F8FC" id="donutTotal">—</text>
-                <text x="21" y="25" text-anchor="middle" font-size="2.7" fill="#8FA0B8">נזילות</text>
+                <circle class="track" cx="21" cy="21" r="16.4"></circle>
+                <circle class="seg1" cx="21" cy="21" r="16.4" id="donutCash" stroke-dasharray="0 100" transform="rotate(-90 21 21)"></circle>
+                <circle class="seg2" cx="21" cy="21" r="16.4" id="donutDep" stroke-dasharray="0 100" transform="rotate(-90 21 21)"></circle>
+                <text x="21" y="21" text-anchor="middle" font-size="4.6" font-weight="800" fill="#F6F8FC" id="donutTotal">—</text>
+                <text x="21" y="25.2" text-anchor="middle" font-size="2.6" fill="#8FA0B8">נזילות</text>
               </svg>
               <div style="flex:1;min-width:150px">
                 <div class="list" id="liqList"></div>
@@ -340,7 +358,7 @@
 
       <section id="sec-sums">
         <div class="shead"><span class="ic"><svg><use href="#i-file"/></svg></span><h2>סיכומים ותקופות</h2><span class="meta">נתוני רואה חשבון, מע״מ ומבנה המשכנתאות</span></div>
-        <div class="glass card"><table id="sumTable"></table></div>
+        <div class="glass card hscroll"><table id="sumTable"></table></div>
       </section>
 
       <section id="sec-src">
