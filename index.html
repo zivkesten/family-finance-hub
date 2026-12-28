@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f1e35">
+<title>הפיננסים של הבית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#eef3fa; --ink:#16233a; --muted:#66768f; --card:#ffffff; --line:#e2e9f3;
+    --navy:#0f1e35; --navy2:#1b3055;
+    --green:#0f9d63; --green-bg:#e3f6ec;
+    --amber:#b8791a; --amber-bg:#fdf2df;
+    --red:#c0392b; --red-bg:#fbe9e7;
+    --blue:#2b6cb0; --blue-bg:#e6effa;
+    --shadow:0 2px 4px rgba(16,35,64,.04),0 12px 28px rgba(16,35,64,.07);
+  }
+  body{font-family:'Heebo',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 20px 72px}
+  header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:0 0 44px;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;inset:auto -10% -60% auto;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(30,158,106,.28),transparent 65%)}
+  .hbar{max-width:1200px;margin:0 auto;padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;position:relative;z-index:2}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px;letter-spacing:.2px}
+  .brand .dot{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,#22c58b,#0f9d63);display:grid;place-items:center;font-size:17px;box-shadow:0 6px 16px rgba(15,157,99,.4)}
+  .htools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#dbe6f5;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:500;white-space:nowrap}
+  .hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.18s}
+  .hbtn:hover{background:rgba(255,255,255,.2)}
+  .hbtn:active{transform:scale(.97)}
+  .hero{max-width:1200px;margin:26px auto 0;padding:0 20px;position:relative;z-index:2}
+  .hero h1{font-size:clamp(26px,3.6vw,38px);font-weight:800;letter-spacing:-.4px}
+  .hero p{color:#b9c8dd;font-size:14.5px;margin-top:8px;max-width:640px;line-height:1.55}
+  main{margin-top:-26px;position:relative;z-index:3}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:13px}
+  .kpi{background:var(--card);border-radius:18px;padding:18px 18px 16px;box-shadow:var(--shadow);border:1px solid var(--line);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+  .kpi:hover{transform:translateY(-3px);box-shadow:0 4px 8px rgba(16,35,64,.06),0 18px 38px rgba(16,35,64,.11)}
+  .kpi .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .kpi .lbl{font-size:13px;color:var(--muted);font-weight:600}
+  .kpi .ring{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:17px;flex:0 0 auto}
+  .kpi .val{font-size:27px;font-weight:800;letter-spacing:-.6px;margin-top:12px;font-variant-numeric:tabular-nums}
+  .kpi .sub{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+  .r-green{background:var(--green-bg);color:var(--green)}
+  .r-amber{background:var(--amber-bg);color:var(--amber)}
+  .r-red{background:var(--red-bg);color:var(--red)}
+  .r-blue{background:var(--blue-bg);color:var(--blue)}
+  section{margin-top:30px}
+  .shead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .shead h2{font-size:19px;font-weight:800;letter-spacing:-.2px}
+  .shead .meta{font-size:12px;color:var(--muted)}
+  .card{background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);padding:18px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:860px){.grid2{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:right;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.3px;padding:0 8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:11px 8px;border-bottom:1px solid #f1f5fa;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tbody tr{transition:background .15s}
+  tbody tr:hover{background:#f7fafd}
+  .num{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+  .src{color:var(--muted);font-size:11.5px;display:block;margin-top:3px;line-height:1.4}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .t-ok{background:var(--green-bg);color:var(--green)}
+  .t-est{background:var(--amber-bg);color:var(--amber)}
+  .t-unk{background:#eef1f5;color:#7b8798}
+  .t-calc{background:var(--blue-bg);color:var(--blue)}
+  .bars{display:flex;align-items:flex-end;gap:7px;height:168px;padding-top:8px}
+  .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0;height:100%}
+  .bar .b{width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#3aa9f0,#2b6cb0);height:0;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+  .bar.biz .b{background:linear-gradient(180deg,#25c98d,#0f9d63)}
+  .bar .m{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .bar .v{font-size:10.5px;font-weight:700;color:var(--ink);opacity:0;transition:opacity .4s .5s}
+  .bar:hover .v{opacity:1}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:5px}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:12px;background:#f7fafd;border:1px solid #eef3f9}
+  .item .n{font-size:13.5px;font-weight:600}
+  .item .d{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .item .amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+  .callout{display:flex;gap:10px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5;background:var(--amber-bg);color:#7a5210;border:1px solid #f4e3c4}
+  .callout.info{background:var(--blue-bg);color:#1d4b7d;border-color:#d3e3f7}
+  .empty{padding:26px;text-align:center;color:var(--muted);font-size:13.5px}
+  .srclist{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+  .srcitem{padding:12px 13px;border-radius:12px;background:#f7fafd;border:1px solid #eef3f9;font-size:13px}
+  .srcitem a{color:var(--blue);text-decoration:none;font-weight:600}
+  .srcitem a:hover{text-decoration:underline}
+  footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.6;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  /* sign in */
+  .gate{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0f1e35,#1b3055);padding:24px}
+  .gatebox{background:#fff;border-radius:22px;padding:34px 30px;max-width:430px;width:100%;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+  .gatebox .ic{width:64px;height:64px;border-radius:20px;background:linear-gradient(140deg,#22c58b,#0f9d63);display:grid;place-items:center;font-size:29px;margin:0 auto 16px;box-shadow:0 10px 24px rgba(15,157,99,.35)}
+  .gatebox h1{font-size:22px;font-weight:800;margin-bottom:8px}
+  .gatebox p{font-size:13.5px;color:var(--muted);line-height:1.6;margin-bottom:20px}
+  .gbtn{width:100%;border:none;border-radius:12px;padding:13px;font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;background:var(--navy);color:#fff;transition:.18s}
+  .gbtn:hover{background:#1b3055}
+  .gbtn:disabled{opacity:.6;cursor:default}
+  .sheetrow{display:flex;gap:8px;margin-top:10px}
+  .sheetrow input{flex:1;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-family:inherit;font-size:13px;color:var(--ink);direction:ltr;text-align:left}
+  .sheetrow button{border:none;border-radius:11px;padding:10px 14px;background:var(--blue-bg);color:var(--blue);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+  .hidden{display:none!important}
+  .loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:60px 20px;color:var(--muted);font-size:14px}
+  .spin{width:18px;height:18px;border:2.5px solid #d7e2f0;border-top-color:var(--green);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .fade{animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media(max-width:600px){
+    .hbar{padding-top:16px}.hero{padding:0 16px}.wrap{padding:0 14px 56px}
+    .kpis{grid-template-columns:1fr 1fr;gap:10px}
+    .kpi{padding:14px 14px 13px}
+    .kpi .val{font-size:19px;margin-top:8px}.kpi .sub{font-size:11px}
+    .bar:nth-child(even) .m{visibility:hidden}
+    td,th{padding-left:6px;padding-right:6px}
+  }
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate hidden">
+  <div class="gatebox">
+    <div class="ic">₪</div>
+    <h1>הפיננסים של הבית</h1>
+    <p>הדאשבורד קורא את מאגר הנתונים הפיננסי שלכם בגוגל. הכניסה עם חשבון הבית בלבד, והנתונים לא נשמרים בשום מקום אחר.</p>
+    <button id="signin" class="gbtn">כניסה עם Google</button>
+    <div id="gateErr" class="callout hidden" style="margin-top:14px;text-align:right"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="hbar">
+      <div class="brand"><span class="dot">₪</span> הפיננסים של הבית</div>
+      <div class="htools">
+        <span class="chip" id="updatedChip">טוען…</span>
+        <button class="hbtn" id="refresh">רענון</button>
+        <button class="hbtn" id="signout">יציאה</button>
+      </div>
+    </div>
+    <div class="hero">
+      <h1 id="heroTitle">התמונה הפיננסית</h1>
+      <p id="heroSub">כל מספר בעמוד הזה מגיע ממאגר הנתונים בגוגל, עם תאריך ומקור. אומדנים מסומנים.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="loading" class="loading"><span class="spin"></span> טוען את המאגר…</div>
+    <div id="content" class="hidden">
+      <div class="kpis" id="kpis"></div>
+
+      <section>
+        <div class="shead"><h2>הכנסות העסק של מיכל לפי חודש</h2><span class="meta" id="bizMeta"></span></div>
+        <div class="card"><div class="bars" id="bizChart"></div><div class="legend"><span><i style="background:#0f9d63"></i>חשבוניות שהוצאו</span><span><i style="background:#8bb8dd"></i>תקבולים</span></div></div>
+      </section>
+
+      <div class="grid2">
+        <section style="margin-top:0">
+          <div class="shead"><h2>חובות והתחייבויות</h2><span class="meta" id="debtMeta"></span></div>
+          <div class="card" style="padding:8px 14px"><table id="debtTable"></table></div>
+        </section>
+        <section style="margin-top:0">
+          <div class="shead"><h2>מה שיש</h2><span class="meta" id="assetMeta"></span></div>
+          <div class="card" style="padding:8px 14px"><table id="assetTable"></table></div>
+        </section>
+      </div>
+
+      <div class="grid2">
+        <section style="margin-top:0">
+          <div class="shead"><h2>תזרים חודשי — מה נכנס ומה יוצא</h2><span class="meta">הערכה מהנתונים הידועים</span></div>
+          <div class="card"><div class="list" id="flowList"></div></div>
+        </section>
+        <section style="margin-top:0">
+          <div class="shead"><h2>כספים בהמתנה</h2><span class="meta" id="pendMeta"></span></div>
+          <div class="card"><div class="list" id="pendList"></div></div>
+        </section>
+      </div>
+
+      <section>
+        <div class="shead"><h2>מה עוד לא ידוע</h2><span class="meta">פערים שכדאי לסגור</span></div>
+        <div class="card"><div class="list" id="unknownList"></div></div>
+      </section>
+
+      <section>
+        <div class="shead"><h2>סיכומים ותקופות</h2><span class="meta">נתוני רואה חשבון ומע״מ</span></div>
+        <div class="card" style="padding:8px 14px"><table id="sumTable"></table></div>
+      </section>
+
+      <section>
+        <div class="shead"><h2>מקורות</h2><span class="meta">המסמכים שמאחורי המספרים</span></div>
+        <div class="srclist" id="srcList"></div>
+      </section>
+
+      <footer>
+        <span>הנתונים נקראים בזמן אמת מהמאגר בגוגל. הדף לא שומר מידע ולא שולח אותו לשום מקום מלבד גוגל.</span>
+        <span id="footNote">שאלות בשפה חופשית — פשוט לשאול בצ׳אט, אני עונה מתוך המאגר.</span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="app.js"></script>
+</body>
+</html>
