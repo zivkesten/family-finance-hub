@@ -367,7 +367,7 @@
       mini('נזילות', money(m.liquid), 'עו״ש ' + money(m.cash) + ' · פיקדונות ' + money(m.deposits), '', 'i-drop') +
       mini('פנסיה והשתלמות', money(m.pension), 'קרנות פנסיה וקרנות השתלמות', '', 'i-lock') +
       mini('תזרים חודשי', (net >= 0 ? '+' : '−') + money(Math.abs(net)), 'מול הוצאות ' + money(m.expTotal) + ' (הערכה)', net >= 0 ? 'pos' : 'neg', 'i-flow') +
-      mini('בהמתנה', m.pendingTotal ? money(m.pendingTotal) : '—', m.pend.length + ' סעיפים פתוחים', 'amber', 'i-hour');
+      mini('בהמתנה', m.pendingTotal ? money(m.pendingTotal) : '—', m.pend.length === 1 ? 'סעיף פתוח אחד' : m.pend.length + ' סעיפים פתוחים', 'amber', 'i-hour');
   }
 
   function renderBizChart(m) {
