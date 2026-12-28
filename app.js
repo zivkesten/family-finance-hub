@@ -507,7 +507,7 @@
     }).map(function (u) {
       return '<div class="item"><div><div class="n">' + esc(u.name) + '</div>' +
         (u.note ? '<div class="d">' + esc(u.note) + '</div>' : '') + '</div>' +
-        '<div class="amt" style="color:var(--muted);font-size:12px;font-weight:600">' + esc(u.cat) + '</div></div>';
+        '<div class="cat">' + esc(u.cat) + '</div></div>';
     }).join('');
   }
 
