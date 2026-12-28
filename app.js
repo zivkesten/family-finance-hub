@@ -40,6 +40,7 @@
     if (t === 'מאומת') return '<span class="tag t-ok">מאומת</span>';
     if (t === 'אומדן') return '<span class="tag t-est">אומדן</span>';
     if (t === 'חישוב שלי') return '<span class="tag t-calc">חישוב</span>';
+    if (t === 'דיווח') return '<span class="tag t-rep">דיווח</span>';
     return '<span class="tag t-unk">לא ידוע</span>';
   }
   var MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
