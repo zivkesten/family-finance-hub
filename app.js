@@ -257,9 +257,17 @@
     var houseCost = sum(assets.filter(function (r) { return cat(r) === 'נדל"ן' && String(r['סעיף']).indexOf('עלות') > -1; }), amount);
     var houseEst = sum(assets.filter(function (r) { return cat(r) === 'נדל"ן' && String(r['סעיף']).indexOf('שווי') > -1; }), amount);
     var houseValue = houseEst || houseCost;
+    var pensionRows = assets.filter(function (r) {
+      var c = cat(r); return c === 'פנסיה' || c.indexOf('השתלמות') > -1;
+    });
+    var pensionCount = pensionRows.length;
+    var pension = sum(pensionRows, amount);
     var liquid = cash + deposits;
-    var netWorth = houseValue + liquid - financialDebt - construction;
-    var netCost = houseCost + liquid - financialDebt - construction;
+    var savings = liquid + pension;
+    var totalAssets = houseValue + savings;
+    var totalDebt = financialDebt + construction;
+    var netWorth = totalAssets - totalDebt;
+    var netCost = houseCost + savings - totalDebt;
 
     var incomeByCat = {}, incRows = flow.filter(function (r) { return String(r['סוג']) === 'הכנסה'; }), catMonths = {};
     incRows.forEach(function (r) {
@@ -308,7 +316,9 @@
       bal: bal, flow: flow, sums: sums, pend: pend, src: src, upd: upd,
       liabilities: liabilities, assets: assets,
       mortgage: mortgage, loans: loans, construction: construction, financialDebt: financialDebt,
-      cash: cash, deposits: deposits, liquid: liquid, houseCost: houseCost, houseEst: houseEst, houseValue: houseValue,
+      cash: cash, deposits: deposits, liquid: liquid, pension: pension, savings: savings, pensionCount: pensionCount,
+      houseCost: houseCost, houseEst: houseEst, houseValue: houseValue,
+      totalAssets: totalAssets, totalDebt: totalDebt,
       netWorth: netWorth, netCost: netCost, incomeByCat: incomeByCat, incomeTotal: incomeTotal,
       expMonth: expMonth, expRows: expRows, expTotal: expTotal, expByCat: expByCat,
       pendingTotal: pendingTotal, unknown: unknown, lastDate: lastDate
@@ -348,11 +358,14 @@
   function renderHero(m) {
     var net = m.incomeTotal - m.expTotal;
     countUp($('heroNet'), m.netWorth);
-    $('heroNetSub').textContent = 'נכסים פחות חובות והתחייבויות' + (m.houseEst ? ' · כולל אומדן שווי הבית' : '') +
-      ' · לפי עלות: ' + money(m.netCost);
+    $('heroNetSub').textContent = 'נכסים פחות חובות והתחייבויות' +
+      (m.houseEst ? ' · הבית לפי אומדן שווי' : ' · הבית לפי עלות') +
+      ' · לפי עלות הבית: ' + money(m.netCost);
     $('miniStats').innerHTML =
-      mini('חוב פיננסי', money(m.financialDebt), 'משכנתאות ' + money(m.mortgage), '', 'i-bank') +
+      mini('שווי נכסים', money(m.totalAssets), 'בית ' + money(m.houseValue) + ' · נזיל ופנסיה ' + money(m.savings), 'pos', 'i-home') +
+      mini('חובות והתחייבויות', money(m.totalDebt), 'משכנתאות ' + money(m.mortgage) + ' · הלוואה ' + money(m.loans) + ' · לשלם על הבית ' + money(m.construction), 'neg', 'i-bank') +
       mini('נזילות', money(m.liquid), 'עו״ש ' + money(m.cash) + ' · פיקדונות ' + money(m.deposits), '', 'i-drop') +
+      mini('פנסיה והשתלמות', money(m.pension), 'קרנות פנסיה וקרנות השתלמות', '', 'i-lock') +
       mini('תזרים חודשי', (net >= 0 ? '+' : '−') + money(Math.abs(net)), 'מול הוצאות ' + money(m.expTotal) + ' (הערכה)', net >= 0 ? 'pos' : 'neg', 'i-flow') +
       mini('בהמתנה', money(m.pendingTotal), m.pend.length + ' סעיפים פתוחים', 'amber', 'i-hour');
   }
@@ -430,7 +443,8 @@
         '<td class="num">' + (v == null ? '—' : money(v)) + '</td><td>' + certaintyTag(r['ודאות']) + '</td></tr>';
     }).join('');
     $('assetTable').innerHTML = head + '<tbody>' + body + '</tbody>';
-    $('assetMeta').textContent = 'נזילות ' + money(m.liquid) + ' · נטו לפי עלות הבית ' + money(m.netCost);
+    $('assetMeta').textContent = 'נזילות ' + money(m.liquid) + ' · פנסיה והשתלמות ' + money(m.pension) +
+      ' · נטו לפי עלות הבית ' + money(m.netCost);
 
     var t = m.liquid || 1;
     var pc = Math.round((m.cash / t) * 100), pd = 100 - pc;
@@ -443,6 +457,14 @@
     $('liqList').innerHTML =
       '<div class="item"><div><div class="n">עו״ש</div><div class="d">' + pc + '% מהנזילות</div></div><div class="amt">' + money(m.cash) + '</div></div>' +
       '<div class="item"><div><div class="n">פיקדונות</div><div class="d">' + pd + '% מהנזילות · חלקם משתחרר בסוף דצמבר</div></div><div class="amt">' + money(m.deposits) + '</div></div>';
+
+    var tot = m.totalAssets || 1;
+    function pctOf(v) { return Math.round((v / tot) * 100); }
+    var mix = $('mixList');
+    if (mix) mix.innerHTML =
+      '<div class="item"><div><div class="n">בית נמירובר 6</div><div class="d">' + (m.houseEst ? 'לפי אומדן שווי' : 'לפי עלות שהושלמה') + ' · ' + pctOf(m.houseValue) + '% מהנכסים</div></div><div class="amt">' + money(m.houseValue) + '</div></div>' +
+      '<div class="item"><div><div class="n">פנסיה והשתלמות</div><div class="d">' + pctOf(m.pension) + '% מהנכסים · ' + m.pensionCount + ' מוצרים</div></div><div class="amt">' + money(m.pension) + '</div></div>' +
+      '<div class="item"><div><div class="n">נזילות</div><div class="d">' + pctOf(m.liquid) + '% מהנכסים</div></div><div class="amt">' + money(m.liquid) + '</div></div>';
   }
 
   function renderFlow(m) {
