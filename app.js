@@ -367,7 +367,7 @@
       mini('נזילות', money(m.liquid), 'עו״ש ' + money(m.cash) + ' · פיקדונות ' + money(m.deposits), '', 'i-drop') +
       mini('פנסיה והשתלמות', money(m.pension), 'קרנות פנסיה וקרנות השתלמות', '', 'i-lock') +
       mini('תזרים חודשי', (net >= 0 ? '+' : '−') + money(Math.abs(net)), 'מול הוצאות ' + money(m.expTotal) + ' (הערכה)', net >= 0 ? 'pos' : 'neg', 'i-flow') +
-      mini('בהמתנה', money(m.pendingTotal), m.pend.length + ' סעיפים פתוחים', 'amber', 'i-hour');
+      mini('בהמתנה', m.pendingTotal ? money(m.pendingTotal) : '—', m.pend.length + ' סעיפים פתוחים', 'amber', 'i-hour');
   }
 
   function renderBizChart(m) {
@@ -496,7 +496,7 @@
         esc(r['סטטוס'] || '') + (r['מועד'] ? ' · ' + esc(dateHe(r['מועד'])) : '') + '</div></div>' +
         '<div class="amt amber">' + (v == null ? '—' : money(v)) + '</div></div>';
     }).join('');
-    $('pendMeta').textContent = 'סה״כ ' + money(m.pendingTotal);
+    $('pendMeta').textContent = m.pendingTotal ? 'סה״כ ' + money(m.pendingTotal) : m.pend.length + ' סעיפים בלי סכום ידוע';
   }
 
   function renderUnknown(m) {
