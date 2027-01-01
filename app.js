@@ -414,12 +414,15 @@
       return { m: String(r['\u05d7\u05d5\u05d3\u05e9']), v: v, odd: String(r[FLAG] || '').trim() !== '' };
     });
     var budget = m.expTotal || 0;
-    var max = Math.max.apply(null, pts.map(function (p) { return p.v; }).concat([budget, 1]));
+    var sortedVals = pts.map(function (p) { return p.v; }).slice().sort(function (a, b) { return a - b; });
+    var p85 = sortedVals.length ? sortedVals[Math.min(sortedVals.length - 1, Math.floor(sortedVals.length * 0.85))] : 0;
+    var max = Math.max.apply(null, [p85, budget, 1]);
     var compact = function (v) { return new Intl.NumberFormat('he-IL', { notation: 'compact', maximumFractionDigits: 1 }).format(v); };
     box.innerHTML = pts.map(function (p) {
-      var h = Math.max(2, Math.round((p.v / max) * 100));
-      return '<div class="bar' + (p.odd ? ' alt' : '') + '" title="' + esc(monthName(p.m) + ': ' + money(p.v) + (p.odd ? ' (\u05db\u05d5\u05dc\u05dc \u05ea\u05e0\u05d5\u05e2\u05d4 \u05d7\u05e8\u05d9\u05d2\u05d4)' : '')) + '">' +
-        '<span class="v">' + esc(compact(p.v)) + '</span>' +
+      var h = Math.min(100, Math.max(2, Math.round((p.v / max) * 100)));
+      var capped = p.v > max;
+      return '<div class="bar' + (p.odd ? ' alt' : '') + '" title="' + esc(monthName(p.m) + ': ' + money(p.v) + (p.odd ? ' (\u05d4\u05d7\u05d5\u05d3\u05e9 \u05db\u05dc\u05dc \u05ea\u05e0\u05d5\u05e2\u05ea \u05d4\u05d5\u05df \u05e9\u05dc\u05d0 \u05e0\u05db\u05dc\u05dc\u05d4 \u05d1\u05d7\u05d9\u05e9\u05d5\u05d1)' : '')) + '">' +
+        '<span class="v">' + esc(compact(p.v)) + (capped ? ' \u25b2' : '') + '</span>' +
         '<div class="col" data-h="' + h + '"></div><span class="m">' + esc(shortMonth(p.m)) + '</span></div>';
     }).join('');
     requestAnimationFrame(function () {
