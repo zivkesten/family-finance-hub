@@ -250,11 +250,13 @@
 
     var mortgage = sum(liabilities.filter(function (r) { return cat(r).indexOf('משכנתא') === 0; }), amount);
     var loans = sum(liabilities.filter(function (r) { return cat(r).indexOf('הלוואה') === 0; }), amount);
+    var credit = sum(liabilities.filter(function (r) { return cat(r).indexOf('אשראי') === 0; }), amount);
     var construction = sum(liabilities.filter(function (r) { return cat(r).indexOf('נדל') === 0; }), amount);
-    var financialDebt = mortgage + loans;
+    var financialDebt = mortgage + loans + credit;
 
     var cash = sum(assets.filter(function (r) { return cat(r) === 'עו"ש' || cat(r) === 'עו״ש'; }), amount);
     var deposits = sum(assets.filter(function (r) { return cat(r) === 'פיקדונות'; }), amount);
+    var fx = sum(assets.filter(function (r) { return cat(r).indexOf('מט') === 0; }), amount);
     var houseCost = sum(assets.filter(function (r) { return cat(r) === 'נדל"ן' && String(r['סעיף']).indexOf('עלות') > -1; }), amount);
     var houseEst = sum(assets.filter(function (r) { return cat(r) === 'נדל"ן' && String(r['סעיף']).indexOf('שווי') > -1; }), amount);
     var houseValue = houseEst || houseCost;
@@ -263,7 +265,7 @@
     });
     var pensionCount = pensionRows.length;
     var pension = sum(pensionRows, amount);
-    var liquid = cash + deposits;
+    var liquid = cash + deposits + fx;
     var savings = liquid + pension;
     var totalAssets = houseValue + savings;
     var totalDebt = financialDebt + construction;
@@ -316,7 +318,7 @@
     return {
       bal: bal, flow: flow, sums: sums, pend: pend, src: src, upd: upd,
       liabilities: liabilities, assets: assets,
-      mortgage: mortgage, loans: loans, construction: construction, financialDebt: financialDebt,
+      mortgage: mortgage, loans: loans, credit: credit, fx: fx, construction: construction, financialDebt: financialDebt,
       cash: cash, deposits: deposits, liquid: liquid, pension: pension, savings: savings, pensionCount: pensionCount,
       houseCost: houseCost, houseEst: houseEst, houseValue: houseValue,
       totalAssets: totalAssets, totalDebt: totalDebt,
@@ -365,8 +367,8 @@
       ' · לפי עלות הבית: ' + money(m.netCost);
     $('miniStats').innerHTML =
       mini('שווי נכסים', money(m.totalAssets), 'בית ' + money(m.houseValue) + ' · נזיל ופנסיה ' + money(m.savings), 'pos', 'i-home') +
-      mini('חובות והתחייבויות', money(m.totalDebt), 'משכנתאות ' + money(m.mortgage) + ' · הלוואה ' + money(m.loans) + ' · לשלם על הבית ' + money(m.construction), 'neg', 'i-bank') +
-      mini('נזילות', money(m.liquid), 'עו״ש ' + money(m.cash) + ' · פיקדונות ' + money(m.deposits), '', 'i-drop') +
+      mini('חובות והתחייבויות', money(m.totalDebt), 'משכנתאות ' + money(m.mortgage) + ' · הלוואה ואשראי ' + money(m.loans + m.credit) + ' · לשלם על הבית ' + money(m.construction), 'neg', 'i-bank') +
+      mini('נזילות', money(m.liquid), 'עו״ש ' + money(m.cash) + ' · פיקדונות ' + money(m.deposits) + (m.fx ? ' · מט״ח ' + money(m.fx) : ''), '', 'i-drop') +
       mini('פנסיה והשתלמות', money(m.pension), 'קרנות פנסיה וקרנות השתלמות', '', 'i-lock') +
       mini('תזרים חודשי', (net >= 0 ? '+' : '−') + money(Math.abs(net)), 'מול הוצאות ' + money(m.expTotal) + ' (הערכה)', net >= 0 ? 'pos' : 'neg', 'i-flow') +
       mini('בהמתנה', m.pendingTotal ? money(m.pendingTotal) : '—', m.pend.length === 1 ? 'סעיף פתוח אחד' : m.pend.length + ' סעיפים פתוחים', 'amber', 'i-hour');
@@ -441,11 +443,11 @@
 
   function renderDebt(m) {
     var total = m.financialDebt + m.construction || 1;
-    var p1 = (m.mortgage / total) * 100, p2 = (m.loans / total) * 100, p3 = (m.construction / total) * 100;
+    var p1 = (m.mortgage / total) * 100, p2 = ((m.loans + m.credit) / total) * 100, p3 = (m.construction / total) * 100;
     $('debtStack').innerHTML = '<span class="s1" style="width:' + p1 + '%"></span><span class="s2" style="width:' + p2 + '%"></span><span class="s3" style="width:' + p3 + '%"></span>';
     $('debtLegend').innerHTML =
       '<span><i style="background:#3B82F6"></i>משכנתאות ' + money(m.mortgage) + '</span>' +
-      '<span><i style="background:#22D3EE"></i>הלוואה ' + money(m.loans) + '</span>' +
+      '<span><i style="background:#22D3EE"></i>הלוואה ואשראי ' + money(m.loans + m.credit) + '</span>' +
       '<span><i style="background:#F59E0B"></i>בנייה שנותרה ' + money(m.construction) + '</span>';
 
     var head = '<thead><tr><th>מה</th><th>יתרה</th><th>ודאות</th></tr></thead>';
