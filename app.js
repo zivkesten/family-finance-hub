@@ -6,7 +6,7 @@
     CLIENT_ID: '1021566392525-2seuf88ot0m2f6hi3kq1svj1c40ph54m.apps.googleusercontent.com',
     SCOPE: 'https://www.googleapis.com/auth/spreadsheets.readonly',
     DEFAULT_SHEET: '1KaTnwpoeT3yOl36eUT1Z6fA9MZUsx0yG_u_Pll2boto',
-    TABS: ['יתרות', 'תזרים', 'סיכומים', 'בהמתנה', 'מקורות', 'עדכונים']
+    TABS: ['יתרות', 'תזרים', 'סיכומים', 'בהמתנה', 'מקורות', 'עדכונים', 'בפועל']
   };
 
   var state = { token: null, tokenClient: null, data: null, sheetId: null, metrics: null };
@@ -240,7 +240,8 @@
   function metrics() {
     var d = state.data || {};
     var bal = d['יתרות'] || [], flow = d['תזרים'] || [], sums = d['סיכומים'] || [],
-        pend = d['בהמתנה'] || [], src = d['מקורות'] || [], upd = d['עדכונים'] || [];
+        pend = d['בהמתנה'] || [], src = d['מקורות'] || [], upd = d['עדכונים'] || [],
+        actual = d['בפועל'] || [];
     function amount(r) { return num(r['סכום']); }
     function cat(r) { return String(r['קטגוריה'] || '').trim(); }
 
@@ -321,7 +322,7 @@
       totalAssets: totalAssets, totalDebt: totalDebt,
       netWorth: netWorth, netCost: netCost, incomeByCat: incomeByCat, incomeTotal: incomeTotal,
       expMonth: expMonth, expRows: expRows, expTotal: expTotal, expByCat: expByCat,
-      pendingTotal: pendingTotal, unknown: unknown, lastDate: lastDate
+      pendingTotal: pendingTotal, unknown: unknown, lastDate: lastDate, actual: actual
     };
   }
 
@@ -332,6 +333,7 @@
     renderChip(m);
     renderHero(m);
     renderBizChart(m);
+    renderActual(m);
     renderDebt(m);
     renderAssets(m);
     renderFlow(m);
@@ -396,6 +398,46 @@
     });
     var total = months.reduce(function (a, k) { return a + byMonth[k].v; }, 0);
     $('bizMeta').textContent = months.length + ' חודשים · ' + money(total) + ' לפני מע״מ והוצאות';
+  }
+
+  function renderActual(m) {
+    var rows = (m.actual || []).filter(function (r) { return r['\u05d7\u05d5\u05d3\u05e9']; });
+    var box = $('actualChart');
+    if (!box) return;
+    if (!rows.length) { box.innerHTML = ''; $('actualMeta').textContent = '\u05d0\u05d9\u05df \u05e0\u05ea\u05d5\u05e0\u05d9 \u05d7\u05e9\u05d1\u05d5\u05df'; return; }
+    rows.sort(function (a, b) { return String(a['\u05d7\u05d5\u05d3\u05e9']) < String(b['\u05d7\u05d5\u05d3\u05e9']) ? -1 : 1; });
+    var pts = rows.slice(-18).map(function (r) {
+      var debit = num(r['\u05e1\u05d4"\u05db \u05d7\u05d5\u05d1\u05d4']) || 0;
+      var dep = num(r['\u05e4\u05d9\u05e7\u05d3\u05d5\u05e0\u05d5\u05ea \u05e0\u05d8\u05d5']) || 0;
+      return { m: String(r['\u05d7\u05d5\u05d3\u05e9']), v: Math.max(0, debit + Math.min(0, dep)) };
+    });
+    var budget = m.expTotal || 0;
+    var max = Math.max.apply(null, pts.map(function (p) { return p.v; }).concat([budget, 1]));
+    var compact = function (v) { return new Intl.NumberFormat('he-IL', { notation: 'compact', maximumFractionDigits: 1 }).format(v); };
+    var html = pts.map(function (p) {
+      var h = Math.max(2, Math.round((p.v / max) * 100));
+      return '<div class="bar" title="' + esc(monthName(p.m) + ': ' + money(p.v)) + '">' +
+        '<span class="v">' + esc(compact(p.v)) + '</span>' +
+        '<div class="col" data-h="' + h + '"></div><span class="m">' + esc(shortMonth(p.m)) + '</span></div>';
+    }).join('');
+    if (budget) {
+      var hb = Math.max(2, Math.round((budget / max) * 100));
+      html += '<div class="bar alt" title="\u05ea\u05e7\u05e6\u05d9\u05d1 \u05d7\u05d5\u05d3\u05e9\u05d9: ' + money(budget) + '">' +
+        '<span class="v">' + esc(compact(budget)) + '</span>' +
+        '<div class="col" data-h="' + hb + '"></div><span class="m">\u05ea\u05e7\u05e6\u05d9\u05d1</span></div>';
+    }
+    box.innerHTML = html;
+    requestAnimationFrame(function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#actualChart .col'), function (c) {
+        c.style.height = c.getAttribute('data-h') + '%';
+      });
+    });
+    var last6 = pts.slice(-6);
+    var avg = last6.length ? last6.reduce(function (a, p) { return a + p.v; }, 0) / last6.length : 0;
+    var diff = budget - avg;
+    $('actualMeta').textContent = '\u05de\u05de\u05d5\u05e6\u05e2 6 \u05d7\u05d5\u05d3\u05e9\u05d9\u05dd ' + money(avg) +
+      ' \u05de\u05d5\u05dc \u05ea\u05e7\u05e6\u05d9\u05d1 ' + money(budget) + ' \u00b7 ' +
+      (diff > 0 ? '\u05d4\u05ea\u05e7\u05e6\u05d9\u05d1 \u05d2\u05d1\u05d5\u05d4 \u05d1-' : '\u05d4\u05d1\u05d9\u05e6\u05d5\u05e2 \u05d2\u05d1\u05d5\u05d4 \u05d1-') + money(Math.abs(diff));
   }
 
   function renderDebt(m) {
