@@ -406,36 +406,31 @@
     if (!box) return;
     if (!rows.length) { box.innerHTML = ''; $('actualMeta').textContent = '\u05d0\u05d9\u05df \u05e0\u05ea\u05d5\u05e0\u05d9 \u05d7\u05e9\u05d1\u05d5\u05df'; return; }
     rows.sort(function (a, b) { return String(a['\u05d7\u05d5\u05d3\u05e9']) < String(b['\u05d7\u05d5\u05d3\u05e9']) ? -1 : 1; });
+    var KEY = '\u05d4\u05d5\u05e6\u05d0\u05d5\u05ea \u05e9\u05d5\u05d8\u05e4\u05d5\u05ea (\u05dc\u05dc\u05d0 \u05ea\u05e0\u05d5\u05e2\u05d5\u05ea \u05d4\u05d5\u05df)';
+    var FLAG = '\u05d7\u05d5\u05d3\u05e9 \u05e2\u05dd \u05ea\u05e0\u05d5\u05e2\u05d4 \u05d7\u05e8\u05d9\u05d2\u05d4';
     var pts = rows.slice(-18).map(function (r) {
-      var debit = num(r['\u05e1\u05d4"\u05db \u05d7\u05d5\u05d1\u05d4']) || 0;
-      var dep = num(r['\u05e4\u05d9\u05e7\u05d3\u05d5\u05e0\u05d5\u05ea \u05e0\u05d8\u05d5']) || 0;
-      return { m: String(r['\u05d7\u05d5\u05d3\u05e9']), v: Math.max(0, debit + Math.min(0, dep)) };
+      var v = num(r[KEY]);
+      if (v == null) { var d = num(r['\u05e1\u05d4"\u05db \u05d7\u05d5\u05d1\u05d4']) || 0; var dep = num(r['\u05e4\u05d9\u05e7\u05d3\u05d5\u05e0\u05d5\u05ea \u05e0\u05d8\u05d5']) || 0; v = Math.max(0, d + Math.min(0, dep)); }
+      return { m: String(r['\u05d7\u05d5\u05d3\u05e9']), v: v, odd: String(r[FLAG] || '').trim() !== '' };
     });
     var budget = m.expTotal || 0;
     var max = Math.max.apply(null, pts.map(function (p) { return p.v; }).concat([budget, 1]));
     var compact = function (v) { return new Intl.NumberFormat('he-IL', { notation: 'compact', maximumFractionDigits: 1 }).format(v); };
-    var html = pts.map(function (p) {
+    box.innerHTML = pts.map(function (p) {
       var h = Math.max(2, Math.round((p.v / max) * 100));
-      return '<div class="bar" title="' + esc(monthName(p.m) + ': ' + money(p.v)) + '">' +
+      return '<div class="bar' + (p.odd ? ' alt' : '') + '" title="' + esc(monthName(p.m) + ': ' + money(p.v) + (p.odd ? ' (\u05db\u05d5\u05dc\u05dc \u05ea\u05e0\u05d5\u05e2\u05d4 \u05d7\u05e8\u05d9\u05d2\u05d4)' : '')) + '">' +
         '<span class="v">' + esc(compact(p.v)) + '</span>' +
         '<div class="col" data-h="' + h + '"></div><span class="m">' + esc(shortMonth(p.m)) + '</span></div>';
     }).join('');
-    if (budget) {
-      var hb = Math.max(2, Math.round((budget / max) * 100));
-      html += '<div class="bar alt" title="\u05ea\u05e7\u05e6\u05d9\u05d1 \u05d7\u05d5\u05d3\u05e9\u05d9: ' + money(budget) + '">' +
-        '<span class="v">' + esc(compact(budget)) + '</span>' +
-        '<div class="col" data-h="' + hb + '"></div><span class="m">\u05ea\u05e7\u05e6\u05d9\u05d1</span></div>';
-    }
-    box.innerHTML = html;
     requestAnimationFrame(function () {
       Array.prototype.forEach.call(document.querySelectorAll('#actualChart .col'), function (c) {
         c.style.height = c.getAttribute('data-h') + '%';
       });
     });
-    var last6 = pts.slice(-6);
-    var avg = last6.length ? last6.reduce(function (a, p) { return a + p.v; }, 0) / last6.length : 0;
-    var diff = budget - avg;
-    $('actualMeta').textContent = '\u05de\u05de\u05d5\u05e6\u05e2 6 \u05d7\u05d5\u05d3\u05e9\u05d9\u05dd ' + money(avg) +
+    var last12 = pts.slice(-12).map(function (p) { return p.v; }).sort(function (a, b) { return a - b; });
+    var med = last12.length ? (last12.length % 2 ? last12[(last12.length - 1) / 2] : (last12[last12.length / 2 - 1] + last12[last12.length / 2]) / 2) : 0;
+    var diff = budget - med;
+    $('actualMeta').textContent = '\u05d7\u05e6\u05d9\u05d5\u05df ' + Math.min(12, last12.length) + ' \u05d7\u05d5\u05d3\u05e9\u05d9\u05dd ' + money(med) +
       ' \u05de\u05d5\u05dc \u05ea\u05e7\u05e6\u05d9\u05d1 ' + money(budget) + ' \u00b7 ' +
       (diff > 0 ? '\u05d4\u05ea\u05e7\u05e6\u05d9\u05d1 \u05d2\u05d1\u05d5\u05d4 \u05d1-' : '\u05d4\u05d1\u05d9\u05e6\u05d5\u05e2 \u05d2\u05d1\u05d5\u05d4 \u05d1-') + money(Math.abs(diff));
   }
