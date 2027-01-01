@@ -406,12 +406,12 @@
     if (!box) return;
     if (!rows.length) { box.innerHTML = ''; $('actualMeta').textContent = '\u05d0\u05d9\u05df \u05e0\u05ea\u05d5\u05e0\u05d9 \u05d7\u05e9\u05d1\u05d5\u05df'; return; }
     rows.sort(function (a, b) { return String(a['\u05d7\u05d5\u05d3\u05e9']) < String(b['\u05d7\u05d5\u05d3\u05e9']) ? -1 : 1; });
-    var KEY = '\u05d4\u05d5\u05e6\u05d0\u05d5\u05ea \u05e9\u05d5\u05d8\u05e4\u05d5\u05ea (\u05dc\u05dc\u05d0 \u05ea\u05e0\u05d5\u05e2\u05d5\u05ea \u05d4\u05d5\u05df)';
-    var FLAG = '\u05d7\u05d5\u05d3\u05e9 \u05e2\u05dd \u05ea\u05e0\u05d5\u05e2\u05d4 \u05d7\u05e8\u05d9\u05d2\u05d4';
+    var KEY = 'הוצאות שוטפות — בסיס נקי';
     var pts = rows.slice(-18).map(function (r) {
       var v = num(r[KEY]);
-      if (v == null) { var d = num(r['\u05e1\u05d4"\u05db \u05d7\u05d5\u05d1\u05d4']) || 0; var dep = num(r['\u05e4\u05d9\u05e7\u05d3\u05d5\u05e0\u05d5\u05ea \u05e0\u05d8\u05d5']) || 0; v = Math.max(0, d + Math.min(0, dep)); }
-      return { m: String(r['\u05d7\u05d5\u05d3\u05e9']), v: v, odd: String(r[FLAG] || '').trim() !== '' };
+      if (v == null) v = num(r['סך חיובים חודשי']);
+      if (v == null) v = num(r['סה"כ חובה']);
+      return { m: String(r['חודש']), v: v == null ? 0 : v, odd: false };
     });
     var budget = m.expTotal || 0;
     var sortedVals = pts.map(function (p) { return p.v; }).slice().sort(function (a, b) { return a - b; });
@@ -421,7 +421,7 @@
     box.innerHTML = pts.map(function (p) {
       var h = Math.min(100, Math.max(2, Math.round((p.v / max) * 100)));
       var capped = p.v > max;
-      return '<div class="bar' + (p.odd ? ' alt' : '') + '" title="' + esc(monthName(p.m) + ': ' + money(p.v) + (p.odd ? ' (\u05d4\u05d7\u05d5\u05d3\u05e9 \u05db\u05dc\u05dc \u05ea\u05e0\u05d5\u05e2\u05ea \u05d4\u05d5\u05df \u05e9\u05dc\u05d0 \u05e0\u05db\u05dc\u05dc\u05d4 \u05d1\u05d7\u05d9\u05e9\u05d5\u05d1)' : '')) + '">' +
+      return '<div class="bar" title="' + esc(monthName(p.m) + ': ' + money(p.v)) + '">' +
         '<span class="v">' + esc(compact(p.v)) + (capped ? ' \u25b2' : '') + '</span>' +
         '<div class="col" data-h="' + h + '"></div><span class="m">' + esc(shortMonth(p.m)) + '</span></div>';
     }).join('');
@@ -434,8 +434,9 @@
     var med = last12.length ? (last12.length % 2 ? last12[(last12.length - 1) / 2] : (last12[last12.length / 2 - 1] + last12[last12.length / 2]) / 2) : 0;
     var diff = budget - med;
     $('actualMeta').textContent = '\u05d7\u05e6\u05d9\u05d5\u05df ' + Math.min(12, last12.length) + ' \u05d7\u05d5\u05d3\u05e9\u05d9\u05dd ' + money(med) +
-      ' \u05de\u05d5\u05dc \u05ea\u05e7\u05e6\u05d9\u05d1 ' + money(budget) + ' \u00b7 ' +
-      (diff > 0 ? '\u05d4\u05ea\u05e7\u05e6\u05d9\u05d1 \u05d2\u05d1\u05d5\u05d4 \u05d1-' : '\u05d4\u05d1\u05d9\u05e6\u05d5\u05e2 \u05d2\u05d1\u05d5\u05d4 \u05d1-') + money(Math.abs(diff));
+      ' \u00b7 \u05ea\u05e7\u05e6\u05d9\u05d1 \u05de\u05ea\u05d5\u05db\u05e0\u05df ' + money(budget) + ' \u00b7 ' +
+      (diff > 0 ? '\u05d4\u05d1\u05d9\u05e6\u05d5\u05e2 \u05e0\u05de\u05d5\u05da \u05d1-' : '\u05d4\u05d1\u05d9\u05e6\u05d5\u05e2 \u05d2\u05d1\u05d5\u05d4 \u05d1-') + money(Math.abs(diff)) +
+      ' \u05de\u05d4\u05ea\u05db\u05e0\u05d5\u05df';
   }
 
   function renderDebt(m) {
