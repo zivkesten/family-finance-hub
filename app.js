@@ -372,7 +372,7 @@
 
   function renderBizChart(m) {
     var rows = m.flow.filter(function (r) {
-      return String(r['סוג']) === 'הכנסה' && String(r['קטגוריה']).indexOf('עסק') > -1 && num(r['סכום']) > 0;
+      return String(r['סוג']) === 'הכנסה' && String(r['קטגוריה']).indexOf('עסק') > -1 && num(r['סכום']) > 0 && String(r['סעיף']).indexOf('נטו') < 0;
     });
     var byMonth = {};
     rows.forEach(function (r) {
